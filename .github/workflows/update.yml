@@ -49,3 +49,16 @@ jobs:
             git commit -S -m "Update Cloudflare origin IPs"
             git push origin HEAD
           fi
+
+  # GitHub disables scheduled workflows in public repositories after 60 days
+  # without activity, and runs that commit nothing don't count. Enabling the
+  # workflow again is meant to restart that countdown.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-enable this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"
