@@ -47,4 +47,4 @@ git subtree pull --prefix=cloudflare-ips https://github.com/kugland/cloudflare-o
 
 ## How it updates
 
-A [GitHub Actions workflow](.github/workflows/update.yml) runs daily at 00:00 UTC, on every push to `master`, and on manual dispatch. It downloads both lists, sorts them, and makes a GPG-signed commit only if something changed. [Renovate](renovate.json) keeps the workflow's actions up to date.
+A [GitHub Actions workflow](.github/workflows/update.yml) runs daily at 00:00 UTC, on every push to `master`, and on manual dispatch. It downloads both lists, checks that every line is a plausible public IP range, sorts them, and makes a GPG-signed commit only if something changed. If a download or check fails, the run fails and the lists stay as they were. [Renovate](renovate.json) keeps the workflow's actions up to date.
