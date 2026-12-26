@@ -14,17 +14,21 @@ on:
     branches:
       - "master"
 
+permissions: {}
+
 jobs:
   update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         # Naming bash explicitly turns on pipefail, so that a failed download
         # stops the job.
         shell: bash
     steps:
-      - uses: actions/checkout@v7
-      - uses: crazy-max/ghaction-import-gpg@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: crazy-max/ghaction-import-gpg@a5df6135843fedd691afbe38f541d68ee155b7fb # v7.1.0
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
@@ -36,13 +40,12 @@ jobs:
             curl -fsSL --retry 3 "https://www.cloudflare.com/ips-v$v" |
               python3 .github/scripts/cidr-list.py "$v" > "ips-v$v.txt"
           done
-      - name: Commit changes
+      - name: Commit and push changes
         run: |
-          # Test if there are any changes
           git add ips-v4.txt ips-v6.txt
-          git commit -S -m "Update Cloudflare origin IPs" || true
-      - name: Push changes
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.GH_TOKEN }}
-          branch: master
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -S -m "Update Cloudflare origin IPs"
+            git push origin HEAD
+          fi
